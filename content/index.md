@@ -1,0 +1,6 @@
+---
+title: Notes
+description: Notes, notebooks and code, kept in plain files.
+---
+
+Everything here is a file in a folder. To make a site like this one, begin with [[getting-started]]. The [[guide/index|guide]] covers the rest.

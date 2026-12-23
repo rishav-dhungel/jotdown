@@ -1,0 +1,131 @@
+---
+title: Making it yours
+date: 2026-12-22
+tags: [guide]
+description: Themes, colours, fonts, line art, icon and footer.
+---
+
+Most sites only need the settings file. The rest is there when you want it, and `npm run dev` shows each change as you save.
+
+## The settings file
+
+`jotdown.config.ts` is at the top of the project.
+
+| Setting | What it does |
+| --- | --- |
+| `title` | the site's name, in the sidebar, browser tabs and feed |
+| `description` | one sentence for search engines and the feed |
+| `author` | your name, in each page's metadata |
+| `lang` | the language you write in, such as `en`, `fr` or `pt-BR`; also sets how dates look |
+| `theme` | the colours of the site; see [[#Themes]] |
+| `colors` | single colours to change in the theme |
+| `url` | the site's full address, used in the feed, the sitemap and links |
+
+Buttons and labels such as "Search" stay in English. They are in `src/components/` if you want to translate them.
+
+## Front page
+
+The text comes from `content/index.md`. The list of notes under it is automatic.
+
+## Icon
+
+Add `content/favicon.svg` and it replaces the default.
+
+## Themes
+
+Set `theme` in `jotdown.config.ts`:
+
+```ts
+theme: 'celadon',
+```
+
+| Theme | After | Light | Dark |
+| --- | --- | --- | --- |
+| `paper` | ink and coloured pencils (the default) | white, with blue | near-black, with pale blue |
+| `ultramarine` | Yves Klein's blue, rose and gold | pale blue, with rose | deep blue, with gold |
+| `celadon` | Song dynasty glazed pottery | grey-green, with iron red | dark green, with copper |
+| `riso` | two-colour Risograph prints | cool white and teal, with hot pink | blue-black, with pink |
+| `lilac` | Hilma af Klint's *The Ten Largest* | lilac, with burnt orange | deep violet, with orange |
+| `oxblood` | Rothko's Seagram murals | pale rose, with rust | dark maroon, with orange |
+
+Every theme has both sides. Visitors see the one their device prefers, and can switch with the icon beside the search box. The theme itself is your choice, not theirs.
+
+## Changing single colours
+
+Use `colors` to replace any part of the theme. Give two values, for light and then dark:
+
+```ts
+theme: 'celadon',
+colors: {
+  accent: ['#0a7d4f', '#6fe0ae'],
+  paper: ['#ffffff', '#101010'],
+},
+```
+
+| Name | Where it shows |
+| --- | --- |
+| `paper` | the background |
+| `wash` | behind code and callouts |
+| `fill` | the search box |
+| `ink` | text and the heavy strokes |
+| `soft` | dates, descriptions and other quiet text |
+| `line` | the thin rules |
+| `accent` | links under the pointer, and keywords in code |
+| `alert` | warnings, errors, and numbers in code |
+| `tint` | strings in code |
+| `mark` | highlighted text |
+
+The grid's line art takes its coloured strokes from `accent`, `alert` and `tint`.
+
+If you change `paper` or `ink`, check that text is still easy to read in both modes. A contrast of at least 4.5 to 1 is a good rule; [WebAIM's checker](https://webaim.org/resources/contrastchecker/) will measure it.
+
+To add a whole theme, copy one in `src/themes.ts` and give it a new name.
+
+## Fonts
+
+To use a font from [Fontsource](https://fontsource.org), install it:
+
+```sh
+npm install @fontsource/literata
+```
+
+Then import it at the top of `src/styles/main.css` and name it in `--sans`:
+
+```css
+@import '@fontsource/literata/400.css';
+@import '@fontsource/literata/600.css';
+
+:root {
+  --sans: 'Literata', serif;
+}
+```
+
+Keep the other lines in `:root` as they are. The fonts are served from your own site, so readers' browsers do not contact anyone else.
+
+## Grid thumbnails
+
+In the grid, each note gets a piece of line art. It is generated from the note's address, so it looks random but stays the same from build to build. Moving or renaming the file gives it a new one.
+
+The styles are in `src/components/LineArt.tsx`. Each is a small function that returns a list of strokes. Add one to `STYLES`, or remove one you do not like; either will reshuffle the existing pictures.
+
+To show the grid to new visitors first, add `data-view="grid"` to the `<html>` tag in `src/components/Layout.tsx`.
+
+## Lines
+
+The thin rules around the text are under "Rules" in `src/styles/main.css`. Set the `line` colour to make them stronger or fainter, or delete that block to do without them.
+
+## Zen mode
+
+The sidebar and contents fade while someone reads. To keep them in view, remove the line that sets `reading = true` in `src/client/main.ts`. The `Z` key and the icon go on working.
+
+## Footer
+
+The Map, Tags and RSS links are at the end of `src/components/Layout.tsx`. Add your own there:
+
+```tsx
+<a href="https://github.com/YOUR-NAME">GitHub</a>
+```
+
+## Staying up to date
+
+If you forked on GitHub, *Sync fork* brings in new versions. Files you have not touched update by themselves. Changes in `content/` and `jotdown.config.ts` rarely conflict; the more you edit in `src/`, the more you may have to merge by hand.
