@@ -14,6 +14,8 @@ To change the look, set `theme` in `jotdown.config.ts` to `paper`, `ultramarine`
 
 ## Documentation
 
+New to all of this? The [beginner's guide](content/beginners/index.md) needs only a web browser. It is easiest to read [on the site](https://rishav-dhungel.github.io/jotdown/beginners/).
+
 1. [Getting started](content/guide/getting-started.md): a copy of your own and a first post
 2. [Writing a note](content/guide/writing.md): the Markdown you can use
 3. [Organising your notes](content/guide/organising.md): folders, tags, drafts and addresses

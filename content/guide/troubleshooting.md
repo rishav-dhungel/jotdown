@@ -18,6 +18,7 @@ Messages appear in the terminal where you ran the command. While `npm run dev` i
 | `Two things want to be published at …` | Two files would get the same address, or a file uses one the site needs, such as `map` or `tags`. Rename one. |
 | `Feeds and canonical links point at localhost` | Set your address before you publish. See [[publishing]]. |
 | `there is no theme called …` | Check the spelling of `theme` in `jotdown.config.ts`. The message lists the names. |
+| `there is no nav style called …` | Set `nav` to `sidebar` or `menu`. |
 | `Nothing to preview` | Run `npm run build` first. |
 
 An error that starts with a file name and points at a line such as `title: Lisbon: day one` is about that file's front matter. The usual cause is a colon in a title. Put the title in quotes: `title: "Lisbon: day one"`.

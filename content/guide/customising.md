@@ -20,6 +20,7 @@ Most sites only need the settings file. The rest is there when you want it, and 
 | `lang` | the language you write in, such as `en`, `fr` or `pt-BR`; also sets how dates look |
 | `theme` | the colours of the site; see [[#Themes]] |
 | `colors` | single colours to change in the theme |
+| `nav` | how readers find your notes; see [[#Navigation]] |
 | `footer` | your own line at the foot of every page; see [[#Footer]] |
 | `url` | the site's full address, used in the feed, the sitemap and links |
 
@@ -51,6 +52,25 @@ theme: 'celadon',
 | `oxblood` | Rothko's Seagram murals | pale rose, with rust | dark maroon, with orange |
 
 Every theme has both sides. Visitors see the one their device prefers, and can switch with the icon beside the search box. The theme itself is your choice, not theirs.
+
+## Navigation
+
+Set `nav` in `jotdown.config.ts` to choose how readers find their way around:
+
+```ts
+nav: 'menu',
+```
+
+| Style | What readers see | Good for |
+| --- | --- | --- |
+| `sidebar` | every folder and note, down the left (the default) | notes and manuals with many pages |
+| `menu` | one link, Notes, at the top | a site that is mostly front page and posts |
+
+With `menu` there is no list at the side. **Notes** opens a page with your folders and any notes outside them. Choosing a folder shows what is in it, and a line above each title, such as "Notes / Travel", leads back up. Add a `description` to a folder's `index.md` to say what it holds.
+
+On phones, `sidebar` becomes a Menu button, and `menu` keeps its Notes link.
+
+The Notes page lives at `/all/`, so do not call a folder or note of your own `all` in this style.
 
 ## Changing single colours
 

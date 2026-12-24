@@ -1,5 +1,8 @@
 import type { Palette, ThemeName } from './themes';
 
+/** A list down the left, or one link to the page of notes. */
+export type NavStyle = 'sidebar' | 'menu';
+
 export interface Config {
   title: string;
   description: string;
@@ -10,6 +13,8 @@ export interface Config {
   theme?: ThemeName;
   /** Colours to replace in that theme. */
   colors?: Partial<Palette>;
+  /** How readers find their way to the notes. */
+  nav?: NavStyle;
   /** The owner's own line at the foot of every page. */
   footer?: {
     text?: string;

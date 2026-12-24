@@ -93,12 +93,14 @@ The owner chose these. Do not undo them unless asked.
 - Date and reading time are always visible. Tags appear on hover over the title area.
 - The theme toggle is an icon beside the shaded search box. Map, Tags, RSS and the link to the jotdown repository live in the footer, above the owner's own line from `footer` in the settings.
 - Zen mode has two levels. Scrolling with the pointer in the main column fades everything but the current section's name; `Z` or the icon hides that too. The layout never shifts, and anything hidden returns on pointer or keyboard focus.
+- `nav` in the settings is `sidebar` (the default, which stays as it is) or `menu`, which has no list and no dropdown, by the owner's choice: a plain Notes link opens `NotesPage` at `/all/`, readers go down through folder pages, and a line above the title leads back up. It sets `data-nav` on `<html>`. A row of folders across the top was tried and dropped.
 - Clicking a folder in the sidebar opens its page. Listings default to the plain list.
 - Whatever appears on hover must also work by keyboard, and always show on touch screens.
 
 ## When you change something
 
 - Update the matching page in `content/guide/`; it is the user documentation. Update this file if the structure or a rule changes.
+- `content/beginners/` is a separate walkthrough for people with no technical background, done entirely in the browser on GitHub. Keep it free of jargon, and in step with the settings file and `deploy.yml`.
 - Write the guide in plain words for someone who may be new to the command line.
 - Keep dependencies few. Say why a new one is needed.
 - Comments explain why, not what.

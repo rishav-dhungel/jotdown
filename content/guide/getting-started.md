@@ -8,6 +8,8 @@ description: From an empty folder to your own site with a first post, in five st
 
 You write files in a folder called `content/`. jotdown turns them into a website. There is no database and no admin page.
 
+If Git and the command line are new to you, follow the [[beginners/index|beginner's guide]] instead. It needs only a web browser.
+
 You need [Node.js](https://nodejs.org) 22 or later, Git, and a text editor.
 
 ## 1. Get your own copy
@@ -53,7 +55,7 @@ Save it, and it is on the front page. [[writing]] shows what else a post can hol
 
 ## 5. Clear out the samples
 
-Everything in `content/` is there as an example. Delete `content/examples/`, and change `content/index.md`, which is the text at the top of the front page.
+Everything in `content/` is there as an example. Delete `content/examples/` and `content/beginners/`, and change `content/index.md`, which is the text at the top of the front page.
 
 To keep this guide at hand without publishing it, rename `content/guide/` to `content/_guide/`. Names that start with `_` are left out of the site. Remove links to the guide from `content/index.md` too.
 

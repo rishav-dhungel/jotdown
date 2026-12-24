@@ -2,9 +2,10 @@ import path from 'node:path';
 import { build as bundle } from 'esbuild';
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { FolderPage, Home, MapPage, NotFound, Note, TagPage, Tags, byDate, tagUrl } from '../components/pages';
+import { FolderPage, Home, MapPage, NotFound, Note, NotesPage, TagPage, Tags, byDate, tagUrl } from '../components/pages';
+import { notesUrl } from '../components/Layout';
 import { themeColours, toCss, type Pair } from '../themes';
-import type { Assets, Config, Folder, Output, Page, Site } from '../types';
+import type { Assets, Config, Folder, NavStyle, Output, Page, Site } from '../types';
 import { rss, sitemap } from './feeds';
 import { Links } from './links';
 import { render } from './markdown';
@@ -48,6 +49,8 @@ async function bundleAssets(base: string, minify: boolean): Promise<{ assets: As
   };
 }
 
+const NAV_STYLES: NavStyle[] = ['sidebar', 'menu'];
+
 export interface Built {
   files: Map<string, Output>;
   site: Site;
@@ -56,6 +59,9 @@ export interface Built {
 
 export async function buildSite(config: Config, { minify = true } = {}): Promise<Built> {
   const base = basePath(config);
+  if (config.nav && !NAV_STYLES.includes(config.nav)) {
+    throw new Error(`jotdown.config.ts: there is no nav style called "${config.nav}". Choose from ${NAV_STYLES.join(', ')}.`);
+  }
   const palette = themeColours(config.theme, config.colors);
   const [{ pages, attachments }, bundled] = await Promise.all([scan(base), bundleAssets(base, minify)]);
 
@@ -102,6 +108,7 @@ export async function buildSite(config: Config, { minify = true } = {}): Promise
     emit(decodeURIComponent(url.slice(base.length)) + 'index.html', '<!doctype html>' + renderToStaticMarkup(el));
 
   html(base, <Home site={site} />);
+  if (config.nav === 'menu') html(notesUrl(site), <NotesPage site={site} />);
   html(`${base}map/`, <MapPage site={site} />);
   html(`${base}tags/`, <Tags site={site} />);
   for (const [tag, tagged] of tags) html(tagUrl(site, tag), <TagPage site={site} tag={tag} pages={tagged} />);

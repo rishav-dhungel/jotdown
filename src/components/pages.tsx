@@ -1,6 +1,6 @@
 import type { Folder, Page, Site } from '../types';
 import { slugify, encodePath } from '../build/paths';
-import { Layout } from './Layout';
+import { Layout, notesUrl } from './Layout';
 import { LineArt } from './LineArt';
 
 const HOME_LIMIT = 48;
@@ -17,9 +17,11 @@ function Day({ page, lang }: { page: Page; lang: string }) {
 
 const KIND = { note: '', notebook: 'notebook', code: 'source' } as const;
 
+const count = (f: Folder): number => f.pages.length + f.folders.reduce((n, sub) => n + count(sub), 0);
+
 /** Notes as a plain list or a grid with thumbnails. Both share this markup; the stylesheet does the rest. */
-function NoteList({ site, pages }: { site: Site; pages: Page[] }) {
-  if (!pages.length) return null;
+function NoteList({ site, pages, folders = [] }: { site: Site; pages: Page[]; folders?: Folder[] }) {
+  if (!pages.length && !folders.length) return null;
   return (
     <div className="listing">
       <div className="views" role="group" aria-label="Show notes as">
@@ -35,6 +37,18 @@ function NoteList({ site, pages }: { site: Site; pages: Page[] }) {
         </button>
       </div>
       <ol className="notes">
+      {folders.map((f) => (
+        <li key={f.url}>
+          <a href={f.url}>
+            <LineArt seed={f.slug} />
+            <span className="title">{f.name}</span>
+            {f.index?.description && <span className="description">{f.index.description}</span>}
+          </a>
+          <span className="count">
+            {count(f)} {count(f) === 1 ? 'note' : 'notes'}
+          </span>
+        </li>
+      ))}
       {pages.map((p) => (
         <li key={p.slug}>
           <a href={p.url}>
@@ -165,8 +179,20 @@ export function Note({ site, page }: { site: Site; page: Page }) {
   );
 }
 
+/** The top of the folder tree, for the "menu" nav style. */
+export function NotesPage({ site }: { site: Site }) {
+  const { root } = site;
+  return (
+    <Layout site={site} url={notesUrl(site)} title="Notes">
+      <h1>Notes</h1>
+      <NoteList site={site} folders={root.folders} pages={root.docs ? root.pages : [...root.pages].sort(byDate)} />
+    </Layout>
+  );
+}
+
 export function FolderPage({ site, folder }: { site: Site; folder: Folder }) {
   const { index } = folder;
+  const sidebar = site.config.nav !== 'menu';
   // Docs are read in order; other folders show the newest first.
   const pages = folder.docs ? folder.pages : [...folder.pages].sort(byDate);
   return (
@@ -180,7 +206,7 @@ export function FolderPage({ site, folder }: { site: Site; folder: Folder }) {
     >
       <h1>{folder.name}</h1>
       {index && <Html html={index.rendered.html} />}
-      {folder.folders.length > 0 && (
+      {sidebar && folder.folders.length > 0 && (
         <ul className="folders">
           {folder.folders.map((f) => (
             <li key={f.slug}>
@@ -189,7 +215,7 @@ export function FolderPage({ site, folder }: { site: Site; folder: Folder }) {
           ))}
         </ul>
       )}
-      <NoteList site={site} pages={pages} />
+      <NoteList site={site} pages={pages} folders={sidebar ? [] : folder.folders} />
       <Pager site={site} url={folder.url} />
     </Layout>
   );

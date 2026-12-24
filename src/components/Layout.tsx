@@ -37,6 +37,30 @@ function Tree({ folder, url }: { folder: Folder; url: string }) {
   );
 }
 
+/** The page that lists everything, for the "menu" nav style. Not "notes/", which is a likely folder name. */
+export const notesUrl = (site: Site) => `${site.base}all/`;
+
+/** The folders above a page, outermost first. */
+function above(folder: Folder, url: string): Folder[] {
+  const next = folder.folders.find((f) => f.url !== url && contains(f, url));
+  return next ? [next, ...above(next, url)] : [];
+}
+
+/** The way back up, which the sidebar would otherwise show. */
+function Crumbs({ site, url }: { site: Site; url: string }) {
+  if (url === site.base || !contains(site.root, url)) return null;
+  return (
+    <nav className="crumbs" aria-label="Folders above this page">
+      <a href={notesUrl(site)}>Notes</a>
+      {above(site.root, url).map((f) => (
+        <a key={f.url} href={f.url}>
+          {f.name}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
 /** A moon in light mode and a sun in dark; the stylesheet shows one of them. */
 function ThemeIcon() {
   return (
@@ -103,9 +127,11 @@ interface Props {
 export function Layout({ site, url, title, description, page, hasMath, aside, children }: Props) {
   const { config, base, assets } = site;
   const full = title ? `${title} · ${config.title}` : config.title;
+  const sidebar = config.nav !== 'menu';
+  const inNotes = url === notesUrl(site) ? 'page' : url !== base && contains(site.root, url) ? 'true' : undefined;
   const about = description || config.description;
   return (
-    <html lang={config.lang} data-base={base}>
+    <html lang={config.lang} data-base={base} data-nav={sidebar ? undefined : config.nav}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -132,6 +158,11 @@ export function Layout({ site, url, title, description, page, hasMath, aside, ch
           <a className="name" href={base}>
             {config.title}
           </a>
+          {!sidebar && (
+            <a className="all" href={notesUrl(site)} aria-current={inNotes}>
+              Notes
+            </a>
+          )}
           <button type="button" className="find" data-search aria-keyshortcuts="/ Control+K">
             Search <kbd aria-hidden="true">/</kbd>
           </button>
@@ -143,14 +174,21 @@ export function Layout({ site, url, title, description, page, hasMath, aside, ch
               <path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4M7.5 8.5h5M7.5 11.5h5" />
             </svg>
           </button>
-          <button type="button" className="menu" popoverTarget="nav">
-            Menu
-          </button>
+          {sidebar && (
+            <button type="button" className="menu" popoverTarget="nav">
+              Menu
+            </button>
+          )}
         </header>
-        <nav id="nav" popover="auto" aria-label="Notes">
-          <Tree folder={site.root} url={url} />
-        </nav>
-        <main id="main">{children}</main>
+        {sidebar && (
+          <nav id="nav" popover="auto" aria-label="Notes">
+            <Tree folder={site.root} url={url} />
+          </nav>
+        )}
+        <main id="main">
+          {!sidebar && <Crumbs site={site} url={url} />}
+          {children}
+        </main>
         {aside && <aside className="side">{aside}</aside>}
         <Footer site={site} url={url} />
       </body>

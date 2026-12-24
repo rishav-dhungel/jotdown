@@ -181,7 +181,7 @@ main > h1 + .listing { margin-top: -1.25rem; }
 .notes .title { font-weight: 600; }
 .kind { font-weight: 400; color: var(--soft); }
 .description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--soft); font-size: 0.9375rem; line-height: 1.5; }
-.notes time { font-size: 0.8125rem; color: var(--soft); white-space: nowrap; }
+.notes :is(time, .count) { font-size: 0.8125rem; color: var(--soft); white-space: nowrap; }
 :root[data-view='grid'] main {
   .notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 2.25rem 1.75rem; }
   .notes li { display: flex; flex-direction: column; align-items: stretch; gap: 0.35rem; padding: 0; border: 0; }
@@ -341,10 +341,33 @@ dialog.search::backdrop { background: color-mix(in srgb, var(--paper) 78%, trans
   .map svg { max-width: 30vw; }
 }
 
+/* The "menu" nav style: a bar across the page and no list. Readers go through the page of notes
+   instead, and the line above each title leads back up. */
+.bar .all { color: var(--soft); }
+.bar .all:hover { color: var(--accent); }
+.bar .all[aria-current] { color: var(--ink); font-weight: 600; }
+.crumbs { margin-bottom: 0.8rem; font-size: 0.875rem; color: var(--soft); }
+.crumbs a + a::before { content: '/'; margin: 0 0.5rem; color: var(--soft); }
+@media (min-width: 52.01rem) {
+  :root[data-nav] {
+    body { grid-template-rows: auto 1fr auto; grid-template-areas: 'bar bar bar' '. main side' 'foot foot foot'; }
+    /* Above the strip that catches the pointer for the right column, which would swallow clicks. */
+    .bar { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 0.6rem 0.4rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
+    .bar .find { width: 12rem; margin-left: auto; }
+    .bar .all { margin-inline: 2rem 1rem; }
+  }
+}
+@media (min-width: 52.01rem) and (max-width: 74rem) {
+  :root[data-nav] {
+    body { grid-template-columns: minmax(0, 45rem); grid-template-rows: auto 1fr auto auto; grid-template-areas: 'bar' 'main' 'side' 'foot'; }
+    body > footer div { grid-column: 1; }
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
   @view-transition { navigation: auto; }
   ::view-transition-group(*) { animation-duration: 0.15s; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } main::after { animation: none; } }
-@media print { .notice, .bar, #nav, .side, .copy, .pager, body > footer { display: none !important; } body { display: block; } }
+@media print { .notice, .bar, .crumbs, #nav, .side, .copy, .pager, body > footer { display: none !important; } body { display: block; } }

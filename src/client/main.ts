@@ -88,7 +88,9 @@ document.addEventListener(
     const r = main.getBoundingClientRect();
     const margin = parseFloat(getComputedStyle(document.body).columnGap) / 2 || 0;
     const inCard = (e.target as Element).closest('.preview, dialog') !== null;
-    const inside = inCard || (e.clientX >= r.left - margin && e.clientX <= r.right + margin);
+    // With the bar across the top, it shares its width with the column but is not part of it.
+    const inBar = (e.target as Element).closest('.bar, #nav') !== null;
+    const inside = inCard || (!inBar && (e.clientX >= r.left - margin && e.clientX <= r.right + margin));
     if (inside === inColumn && inside !== peeking) return;
     inColumn = inside;
     if (inside) {
@@ -222,7 +224,7 @@ if (matchMedia('(hover: hover)').matches) {
     a.pathname !== location.pathname &&
     a.closest('main') !== null &&
     // A card would cover the button someone is about to press.
-    a.closest('.pager') === null;
+    a.closest('.pager, .crumbs') === null;
 
   const load = async (url: string) => {
     const res = await fetch(url);
@@ -232,7 +234,7 @@ if (matchMedia('(hover: hover)').matches) {
     if (!main) return null;
     const out = document.createElement('div');
     out.append(...main.childNodes);
-    $$('script, .anchor, .views, .art, .pager', out).forEach((el) => el.remove());
+    $$('script, .anchor, .views, .art, .pager, .crumbs', out).forEach((el) => el.remove());
     // Ids would clash with this page's own, but are still needed to find a linked section.
     $$<HTMLElement>('[id]', out).forEach((el) => {
       el.dataset.id = el.id;
