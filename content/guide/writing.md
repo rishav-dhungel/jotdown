@@ -1,6 +1,7 @@
 ---
 title: Writing a note
 date: 2026-12-23
+order: 2
 tags: [guide, markdown]
 description: Everything a Markdown file can hold, with the source for each.
 ---

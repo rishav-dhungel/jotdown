@@ -1,6 +1,7 @@
 ---
 title: Notebooks and code
 date: 2026-12-22
+order: 4
 tags: [guide, python]
 description: Publish Jupyter notebooks with their outputs, and source files with highlighting.
 ---

@@ -12,26 +12,27 @@ function Tree({ folder, url }: { folder: Folder; url: string }) {
   const current = (u: string) => (u === url ? ('page' as const) : undefined);
   return (
     <ul>
-      {folder.folders.map((f) => (
-        <li key={f.slug}>
-          <details open={contains(f, url)}>
-            {/* The name opens the folder's page; the mark beside it only unfolds the list. */}
-            <summary>
-              <a href={f.url} aria-current={current(f.url)}>
-                {f.name}
-              </a>
-            </summary>
-            <Tree folder={f} url={url} />
-          </details>
-        </li>
-      ))}
-      {folder.pages.map((p) => (
-        <li key={p.slug}>
-          <a href={p.url} aria-current={current(p.url)}>
-            {p.title}
-          </a>
-        </li>
-      ))}
+      {folder.entries.map((e) =>
+        'entries' in e ? (
+          <li key={e.url}>
+            <details open={contains(e, url)}>
+              {/* The name opens the folder's page; the mark beside it only unfolds the list. */}
+              <summary>
+                <a href={e.url} aria-current={current(e.url)}>
+                  {e.name}
+                </a>
+              </summary>
+              <Tree folder={e} url={url} />
+            </details>
+          </li>
+        ) : (
+          <li key={e.url}>
+            <a href={e.url} aria-current={current(e.url)}>
+              {e.title}
+            </a>
+          </li>
+        ),
+      )}
     </ul>
   );
 }
@@ -46,6 +47,45 @@ function ThemeIcon() {
         <path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4" />
       </g>
     </svg>
+  );
+}
+
+const REPO = 'https://github.com/rishav-dhungel/jotdown';
+
+/** Paths in the settings are relative to the site, which may itself live under a path. */
+const footerHref = (href: string, base: string) =>
+  /^([a-z][a-z\d+.-]*:|\/\/|#)/i.test(href) ? href : base + href.replace(/^\/+/, '');
+
+/** The site's own links, then the owner's line from the settings. */
+function Footer({ site, url }: { site: Site; url: string }) {
+  const { base, config } = site;
+  const text = config.footer?.text;
+  const links = Object.entries(config.footer?.links ?? {});
+  return (
+    <footer>
+      <div>
+        {['Map', 'Tags'].map((name) => {
+          const href = `${base}${name.toLowerCase()}/`;
+          return (
+            <a key={name} href={href} aria-current={href === url ? 'page' : undefined}>
+              {name}
+            </a>
+          );
+        })}
+        <a href={`${base}rss.xml`}>RSS</a>
+        <a href={REPO}>GitHub</a>
+      </div>
+      {(text || links.length > 0) && (
+        <div>
+          {text && <span>{text}</span>}
+          {links.map(([label, href]) => (
+            <a key={label} href={footerHref(href, base)}>
+              {label}
+            </a>
+          ))}
+        </div>
+      )}
+    </footer>
   );
 }
 
@@ -112,19 +152,7 @@ export function Layout({ site, url, title, description, page, hasMath, aside, ch
         </nav>
         <main id="main">{children}</main>
         {aside && <aside className="side">{aside}</aside>}
-        <footer>
-          <div>
-          {['Map', 'Tags'].map((name) => {
-            const href = `${base}${name.toLowerCase()}/`;
-            return (
-              <a key={name} href={href} aria-current={href === url ? 'page' : undefined}>
-                {name}
-              </a>
-            );
-          })}
-          <a href={`${base}rss.xml`}>RSS</a>
-          </div>
-        </footer>
+        <Footer site={site} url={url} />
       </body>
     </html>
   );

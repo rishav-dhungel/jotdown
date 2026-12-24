@@ -1,6 +1,7 @@
 ---
 title: Hosting on Cloudflare Pages
 date: 2026-12-21
+order: 8
 tags: [guide, hosting]
 description: Connect your repository, or upload the site from your own machine.
 aliases: [Cloudflare Pages]

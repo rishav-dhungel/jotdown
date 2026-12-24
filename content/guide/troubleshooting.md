@@ -1,6 +1,7 @@
 ---
 title: Troubleshooting
 date: 2026-12-20
+order: 9
 tags: [guide]
 description: What the messages mean, and what to check when a page is missing.
 ---
@@ -13,6 +14,7 @@ Messages appear in the terminal where you ran the command. While `npm run dev` i
 | --- | --- |
 | `broken link  a.md → [[b]]` | `a.md` links to something that does not exist. Fix the name, or leave it if you plan to write that note. The build still succeeds. |
 | `cannot read the date` | Write the date as `2026-12-23`. |
+| `"order" must be a number` | Write it without quotes or words: `order: 2`. |
 | `Two things want to be published at …` | Two files would get the same address, or a file uses one the site needs, such as `map` or `tags`. Rename one. |
 | `Feeds and canonical links point at localhost` | Set your address before you publish. See [[publishing]]. |
 | `there is no theme called …` | Check the spelling of `theme` in `jotdown.config.ts`. The message lists the names. |

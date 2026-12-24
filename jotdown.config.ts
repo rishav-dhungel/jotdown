@@ -10,6 +10,9 @@ const config: Config = {
   // Replace any colour in the theme, as [light, dark]. For example:
   // colors: { accent: ['#0a7d4f', '#6fe0ae'] },
   colors: {},
+  // Your own line at the foot of every page. Links take a full address or a path in this site:
+  // links: { About: 'about/', Mastodon: 'https://mastodon.social/@me' },
+  footer: { text: 'Made with jotdown.', links: {} },
   // Where the site will live. A path here (https://me.github.io/notes) becomes the base path.
   url: process.env.SITE_URL || 'http://localhost:4321',
 };

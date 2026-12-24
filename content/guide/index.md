@@ -1,5 +1,6 @@
 ---
 title: Guide
+tags: [docs]
 ---
 
 How to run your own blog or notes site with jotdown. New here? Read [[getting-started]] first; the rest can wait until you need it.

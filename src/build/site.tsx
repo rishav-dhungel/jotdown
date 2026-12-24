@@ -9,7 +9,7 @@ import { rss, sitemap } from './feeds';
 import { Links } from './links';
 import { render } from './markdown';
 import { contentDir, slugify } from './paths';
-import { buildTree, scan } from './scan';
+import { buildTree, findNeighbours, scan } from './scan';
 
 export const basePath = (config: Config) => new URL(config.url).pathname.replace(/\/*$/, '/');
 
@@ -79,14 +79,16 @@ export async function buildSite(config: Config, { minify = true } = {}): Promise
     for (const t of p.tags) tags.set(t, [...(tags.get(t) ?? []), p]);
   }
 
+  const root = buildTree(pages, base);
   const site: Site = {
     config,
     base,
-    root: buildTree(pages, base),
+    root,
     notes,
     pages,
     tags,
     backlinks,
+    neighbours: findNeighbours(root),
     assets: bundled.assets,
     colours: toCss(palette),
   };

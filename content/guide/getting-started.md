@@ -1,6 +1,7 @@
 ---
 title: Getting started
 date: 2026-12-23
+order: 1
 tags: [guide]
 description: From an empty folder to your own site with a first post, in five steps.
 ---

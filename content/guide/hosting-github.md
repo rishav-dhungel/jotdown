@@ -1,6 +1,7 @@
 ---
 title: Hosting on GitHub Pages
 date: 2026-12-21
+order: 7
 tags: [guide, hosting]
 description: Publish with the included workflow, then add your own domain if you have one.
 aliases: [GitHub Pages]

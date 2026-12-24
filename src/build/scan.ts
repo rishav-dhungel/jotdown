@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import matter from 'gray-matter';
 import { bundledLanguagesInfo } from 'shiki';
-import type { Folder, Kind, Page } from '../types';
+import type { Folder, Kind, Neighbours, Page } from '../types';
 import { parseNotebook, type Notebook } from './notebook';
 import { contentDir, pageUrl, slugify, stripExt } from './paths';
 
@@ -50,6 +50,12 @@ function toDate(value: unknown, file: string): Date | undefined {
   const d = value instanceof Date ? value : new Date(String(value));
   if (Number.isNaN(+d)) throw new Error(`${file}: cannot read the date "${String(value)}"`);
   return d;
+}
+
+function toOrder(value: unknown, file: string): number | undefined {
+  if (value == null || value === '') return undefined;
+  if (typeof value !== 'number' || !Number.isFinite(value)) throw new Error(`${file}: "order" must be a number, not "${String(value)}"`);
+  return value;
 }
 
 /** Undated files take the date of their last commit, or failing that their modification time. */
@@ -171,6 +177,7 @@ export async function scan(base: string): Promise<Scan> {
       isIndex,
       title: String(front.title ?? title ?? (isIndex && dir !== '.' ? humanise(dir) : humanise(file))),
       date: toDate(front.date, file) ?? (isIndex ? undefined : await fallbackDate(file)),
+      order: toOrder(front.order, file),
       tags: [...new Set(toList(front.tags))],
       aliases: toList(front.aliases),
       description: front.description ? String(front.description) : '',
@@ -186,7 +193,7 @@ const slugDir = (d: string) => d.split('/').map(slugify).join('/');
 
 /** Arranges pages into the folder tree used by the sidebar and folder pages. */
 export function buildTree(pages: Page[], base: string): Folder {
-  const root: Folder = { name: '', slug: '', url: base, folders: [], pages: [] };
+  const root: Folder = { name: '', slug: '', url: base, folders: [], pages: [], docs: false, entries: [] };
   const byslug = new Map([['', root]]);
 
   const folder = (dir: string): Folder => {
@@ -200,6 +207,8 @@ export function buildTree(pages: Page[], base: string): Folder {
       url: pageUrl(base, slug),
       folders: [],
       pages: [],
+      docs: false,
+      entries: [],
     };
     byslug.set(slug, made);
     folder(path.posix.dirname(dir)).folders.push(made);
@@ -216,11 +225,34 @@ export function buildTree(pages: Page[], base: string): Folder {
     if (f !== root) f.name = p.title;
   }
 
-  const sort = (f: Folder) => {
-    f.folders.sort((a, b) => a.name.localeCompare(b.name));
-    f.pages.sort((a, b) => a.title.localeCompare(b.title));
-    f.folders.forEach(sort);
+  const name = (e: Folder | Page) => ('entries' in e ? e.name : e.title);
+  const order = (e: Folder | Page) => ('entries' in e ? e.index?.order : e.order) ?? Number.MAX_VALUE;
+  const byName = (a: Folder | Page, b: Folder | Page) => name(a).localeCompare(name(b));
+  const byOrder = (a: Folder | Page, b: Folder | Page) => order(a) - order(b) || byName(a, b);
+  const sort = (f: Folder, inDocs: boolean) => {
+    f.docs = inDocs || (f.index?.tags.some((t) => t.toLowerCase() === 'docs') ?? false);
+    f.folders.sort(f.docs ? byOrder : byName);
+    f.pages.sort(f.docs ? byOrder : byName);
+    f.entries = [...f.folders, ...f.pages];
+    if (f.docs) f.entries.sort(byOrder);
+    for (const sub of f.folders) sort(sub, f.docs);
   };
-  sort(root);
+  sort(root, false);
   return root;
+}
+
+/** Previous and next for each page in a docs folder. Folders inside it are part of the same run. */
+export function findNeighbours(root: Folder): Map<string, Neighbours> {
+  const out = new Map<string, Neighbours>();
+  const run = (f: Folder): { title: string; url: string }[] => [
+    { title: f.index?.title ?? f.name, url: f.url },
+    ...f.entries.flatMap((e) => ('entries' in e ? run(e) : [{ title: e.title, url: e.url }])),
+  ];
+  const visit = (f: Folder): void => {
+    if (!f.docs) return f.folders.forEach(visit);
+    const pages = run(f);
+    pages.forEach((p, i) => out.set(p.url, { prev: pages[i - 1], next: pages[i + 1] }));
+  };
+  visit(root);
+  return out;
 }

@@ -53,6 +53,26 @@ function NoteList({ site, pages }: { site: Site; pages: Page[] }) {
   );
 }
 
+/** Previous and next buttons, on pages in a docs folder. */
+function Pager({ site, url }: { site: Site; url: string }) {
+  const { prev, next } = site.neighbours.get(url) ?? {};
+  if (!prev && !next) return null;
+  return (
+    <nav className="pager" aria-label="Previous and next page">
+      {prev && (
+        <a className="prev" rel="prev" href={prev.url}>
+          <span>Previous</span> {prev.title}
+        </a>
+      )}
+      {next && (
+        <a className="next" rel="next" href={next.url}>
+          <span>Next</span> {next.title}
+        </a>
+      )}
+    </nav>
+  );
+}
+
 export function Home({ site }: { site: Site }) {
   const index = site.root.index;
   const recent = site.notes.slice(0, HOME_LIMIT);
@@ -68,6 +88,7 @@ export function Home({ site }: { site: Site }) {
           <a href={`${site.base}map/`}>All {site.notes.length} notes</a>
         </p>
       )}
+      <Pager site={site} url={site.base} />
     </Layout>
   );
 }
@@ -139,13 +160,15 @@ export function Note({ site, page }: { site: Site; page: Page }) {
         </header>
         <Html html={rendered.html} />
       </article>
+      <Pager site={site} url={page.url} />
     </Layout>
   );
 }
 
 export function FolderPage({ site, folder }: { site: Site; folder: Folder }) {
   const { index } = folder;
-  const pages = [...folder.pages].sort(byDate);
+  // Docs are read in order; other folders show the newest first.
+  const pages = folder.docs ? folder.pages : [...folder.pages].sort(byDate);
   return (
     <Layout
       site={site}
@@ -167,6 +190,7 @@ export function FolderPage({ site, folder }: { site: Site; folder: Folder }) {
         </ul>
       )}
       <NoteList site={site} pages={pages} />
+      <Pager site={site} url={folder.url} />
     </Layout>
   );
 }

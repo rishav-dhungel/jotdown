@@ -1,6 +1,7 @@
 ---
 title: Organising your notes
 date: 2026-12-22
+order: 3
 tags: [guide]
 description: Folders, front pages, tags, drafts, and how addresses are made.
 ---
@@ -28,9 +29,33 @@ Every folder gets a page that lists what is in it. Add an `index.md` to give it 
 
 ## Order
 
-Lists show the newest first, by `date`. A note without a date takes the date of its last commit, or of the file itself if it has never been committed. Give posts a date if the order matters. A date in the future does not delay a post: it is published straight away.
+Lists show the newest first, by `date`, except in [[#Docs|docs folders]]. A note without a date takes the date of its last commit, or of the file itself if it has never been committed. Give posts a date if the order matters. A date in the future does not delay a post: it is published straight away.
 
-The sidebar is in alphabetical order. The front page shows the newest 48 notes and links to the rest.
+The sidebar is in alphabetical order, again except for docs. The front page shows the newest 48 notes and links to the rest.
+
+## Docs
+
+Some folders are meant to be read from start to finish, like a manual. Tag the folder's `index.md` with `docs`:
+
+```md title="content/manual/index.md"
+---
+title: Manual
+tags: [docs]
+---
+```
+
+Every page in the folder then ends with Previous and Next buttons, starting from the folder's own page. Folders inside it join the same run, so you only tag the top one. This guide is a docs folder.
+
+To set the order, number the pages:
+
+```md title="content/manual/install.md"
+---
+title: Install
+order: 1
+---
+```
+
+Lower numbers come first. Pages without a number follow in alphabetical order. To place a folder, put `order` in its `index.md`. The sidebar and the folder's page use this order too. Outside a docs folder, `order` does nothing.
 
 ## Tags
 

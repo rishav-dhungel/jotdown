@@ -1,6 +1,7 @@
 ---
 title: Making it yours
 date: 2026-12-22
+order: 5
 tags: [guide]
 description: Themes, colours, fonts, line art, icon and footer.
 ---
@@ -19,6 +20,7 @@ Most sites only need the settings file. The rest is there when you want it, and 
 | `lang` | the language you write in, such as `en`, `fr` or `pt-BR`; also sets how dates look |
 | `theme` | the colours of the site; see [[#Themes]] |
 | `colors` | single colours to change in the theme |
+| `footer` | your own line at the foot of every page; see [[#Footer]] |
 | `url` | the site's full address, used in the feed, the sitemap and links |
 
 Buttons and labels such as "Search" stay in English. They are in `src/components/` if you want to translate them.
@@ -120,11 +122,18 @@ The sidebar and contents fade while someone reads. To keep them in view, remove 
 
 ## Footer
 
-The Map, Tags and RSS links are at the end of `src/components/Layout.tsx`. Add your own there:
+The foot of every page has two lines. The second is yours. Set it in `jotdown.config.ts`:
 
-```tsx
-<a href="https://github.com/YOUR-NAME">GitHub</a>
+```ts
+footer: {
+  text: '© 2026 Your Name',
+  links: { About: 'about/', Mastodon: 'https://mastodon.social/@you' },
+},
 ```
+
+A link is either a full address or the path of a page in your site. You can leave out `text` or `links`, or remove `footer` altogether to drop the line.
+
+The first line holds Map, Tags, RSS and a GitHub link to the jotdown project. To change it, edit `Footer` in `src/components/Layout.tsx`.
 
 ## Staying up to date
 

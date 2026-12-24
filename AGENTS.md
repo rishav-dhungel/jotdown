@@ -36,12 +36,14 @@ tags: [one, two]
 description: One line shown in lists
 aliases: [another name]
 draft: true
+order: 1
 ---
 
 Text. [[file-name]], [[file-name|label]], [[file-name#Heading]], ![[image.png|300]], ![[script.py]]
 ```
 
 - `content/index.md` is the front page. `index.md` in a folder introduces that folder.
+- Tagging a folder's index `docs` makes the folder, and those inside it, docs: read in `order`, then by title, with Previous and Next buttons. `order` does nothing elsewhere.
 - Names starting with `_` or `.` are skipped.
 - Addresses come from the path, not the title. Renaming a file breaks links from outside.
 - Not supported: Mermaid, embedding one note in another (it becomes a link), scheduled posts.
@@ -86,10 +88,10 @@ The owner chose these. Do not undo them unless asked.
 
 - `paper` is the default theme and stays as it is. The site owner picks a theme in the settings; visitors only switch light and dark.
 - Quiet and minimal: thin rules and one typeface. Generated art appears only as grid thumbnails, never on note pages.
-- Previews open only for links in the main column, not from the site name, sidebar, right column or footer.
+- Previews open only for links in the main column, not from the Previous and Next buttons, the site name, sidebar, right column or footer.
 - The table of contents is faint, with the current section picked out. "Linked from" is hidden until the pointer reaches the right side.
 - Date and reading time are always visible. Tags appear on hover over the title area.
-- The theme toggle is an icon beside the shaded search box. Map, Tags and RSS live in the footer.
+- The theme toggle is an icon beside the shaded search box. Map, Tags, RSS and the link to the jotdown repository live in the footer, above the owner's own line from `footer` in the settings.
 - Zen mode has two levels. Scrolling with the pointer in the main column fades everything but the current section's name; `Z` or the icon hides that too. The layout never shifts, and anything hidden returns on pointer or keyboard focus.
 - Clicking a folder in the sidebar opens its page. Listings default to the plain list.
 - Whatever appears on hover must also work by keyboard, and always show on touch screens.

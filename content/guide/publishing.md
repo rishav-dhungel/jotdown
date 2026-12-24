@@ -1,6 +1,7 @@
 ---
 title: Putting it online
 date: 2026-12-21
+order: 6
 tags: [guide, hosting]
 description: Pick a host, check the site first, and what every host needs to know.
 ---

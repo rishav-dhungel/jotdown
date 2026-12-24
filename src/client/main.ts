@@ -220,7 +220,9 @@ if (matchMedia('(hover: hover)').matches) {
     a.pathname.startsWith(base) &&
     a.pathname.endsWith('/') &&
     a.pathname !== location.pathname &&
-    a.closest('main') !== null;
+    a.closest('main') !== null &&
+    // A card would cover the button someone is about to press.
+    a.closest('.pager') === null;
 
   const load = async (url: string) => {
     const res = await fetch(url);
@@ -230,7 +232,7 @@ if (matchMedia('(hover: hover)').matches) {
     if (!main) return null;
     const out = document.createElement('div');
     out.append(...main.childNodes);
-    $$('script, .anchor, .views, .art', out).forEach((el) => el.remove());
+    $$('script, .anchor, .views, .art, .pager', out).forEach((el) => el.remove());
     // Ids would clash with this page's own, but are still needed to find a linked section.
     $$<HTMLElement>('[id]', out).forEach((el) => {
       el.dataset.id = el.id;

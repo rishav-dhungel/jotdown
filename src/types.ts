@@ -10,6 +10,12 @@ export interface Config {
   theme?: ThemeName;
   /** Colours to replace in that theme. */
   colors?: Partial<Palette>;
+  /** The owner's own line at the foot of every page. */
+  footer?: {
+    text?: string;
+    /** Label, then a full address or a path within the site. */
+    links?: Record<string, string>;
+  };
 }
 
 export type Kind = 'note' | 'notebook' | 'code';
@@ -39,6 +45,8 @@ export interface Page {
   isIndex: boolean;
   title: string;
   date?: Date;
+  /** Place in a docs folder; pages without one come last. */
+  order?: number;
   tags: string[];
   aliases: string[];
   description: string;
@@ -55,6 +63,16 @@ export interface Folder {
   index?: Page;
   folders: Folder[];
   pages: Page[];
+  /** Tagged `docs` in its index, or inside a folder that is. */
+  docs: boolean;
+  /** Folders and pages together, in the order the sidebar shows them. */
+  entries: (Folder | Page)[];
+}
+
+/** The pages either side of one in a docs folder. */
+export interface Neighbours {
+  prev?: { title: string; url: string };
+  next?: { title: string; url: string };
 }
 
 export interface Site {
@@ -66,6 +84,8 @@ export interface Site {
   pages: Page[];
   tags: Map<string, Page[]>;
   backlinks: Map<Page, Page[]>;
+  /** By address, for every page in a docs folder. */
+  neighbours: Map<string, Neighbours>;
   assets: Assets;
   /** The theme's colours, ready to go in a style element. */
   colours: string;
